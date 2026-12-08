@@ -44,3 +44,7 @@ terraform.rc
 # planout
 
 **/student.json
+**/kubectl
+**/kubectl.sha256
+**/config
+**/google-cloud-sdk
