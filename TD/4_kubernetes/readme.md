@@ -42,3 +42,13 @@ On crée un Service et on l'expose afin d'obtenir un point d'entrée réseau sta
          [Pod 1]      [Pod 2]      [Pod 3]   <── Gérés par le ReplicaSet
         (App :port)  (App :port)  (App :port)      (3 instances jetables)
 ```
+
+## Que se passe-t-il ? (liveness prob)
+Aller sur le localhost:8080 pour voir la page du pod et aller sur la page liveness
+Lorsque le code de retour de la livenessProbe passe en erreur sur /healthy, Kubernetes effectue 3 vérifications espacées de 10 secondes (periodSeconds: 10, failureThreshold: 3). Au bout de 3 échecs consécutifs (~30 s), le kubelet tue et redémarre le conteneur : dans kubectl get pods -w, le Pod garde le même nom mais son compteur RESTARTS augmente. Ce redémarrage coupe la session port-forward et réinitialise kuard à son état sain par défaut (200 OK)
+
+## Quelle est la qualité de service de votre pod (QoS) ? Comment peut-on en être sûr (trouver via kubectl le paramètre qui contient cette information)
+`kubectl describe pod <nom-du-pod>` est regardé la ligne QoS Class si elle est a *Guaranteed*
+
+## Allouez de la mémoire jusqu'à dépasser la limite. Que constatez vous dans kuard et dans Kubernetes ?
+Le conteneur est tué par manque de mémoire (OOMKilled), le compteur RESTARTS du Pod augmente (et le statut peut passer par OOMKilled ou CrashLoopBackOff si l'erreur se répète).
